@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snake Game</title>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+  }
+
+  canvas {
+    background: #1e293b;
+    margin-top: 20px;
+    border: 3px solid #38bdf8;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🐍 Snake Game</h1>
+<canvas id="game" width="400" height="400"></canvas>
+<p id="score">Score: 0</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const grid = 20;
+let count = 0;
+
+let snake = {
+  x: 160,
+  y: 160,
+  dx: grid,
+  dy: 0,
+  cells: [],
+  maxCells: 4
+};
+
+let apple = {
+  x: 320,
+  y: 320
+};
+
+let score = 0;
+
+// Game loop
+function loop() {
+  requestAnimationFrame(loop);
+
+  if (++count < 10) return;
+  count = 0;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  snake.x += snake.dx;
+  snake.y += snake.dy;
+
+  // Wall wrap
+  if (snake.x < 0) snake.x = canvas.width - grid;
+  if (snake.x >= canvas.width) snake.x = 0;
+  if (snake.y < 0) snake.y = canvas.height - grid;
+  if (snake.y >= canvas.height) snake.y = 0;
+
+  // Add head
+  snake.cells.unshift({x: snake.x, y: snake.y});
+
+  // Remove tail
+  if (snake.cells.length > snake.maxCells) {
+    snake.cells.pop();
+  }
+
+  // Draw apple
+  ctx.fillStyle = "red";
+  ctx.fillRect(apple.x, apple.y, grid-2, grid-2);
+
+  // Draw snake
+  ctx.fillStyle = "lime";
+  snake.cells.forEach((cell, index) => {
+    ctx.fillRect(cell.x, cell.y, grid-2, grid-2);
+
+    // Eat apple
+    if (cell.x === apple.x && cell.y === apple.y) {
+      snake.maxCells++;
+      score++;
+      document.getElementById("score").innerText = "Score: " + score;
+
+      apple.x = Math.floor(Math.random() * 20) * grid;
+      apple.y = Math.floor(Math.random() * 20) * grid;
+    }
+
+    // Self collision
+    for (let i = index + 1; i < snake.cells.length; i++) {
+      if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) {
+        alert("💀 Game Over! Score: " + score);
+        location.reload();
+      }
+    }
+  });
+}
+
+// Controls
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowLeft" && snake.dx === 0) {
+    snake.dx = -grid;
+    snake.dy = 0;
+  } else if (e.key === "ArrowUp" && snake.dy === 0) {
+    snake.dy = -grid;
+    snake.dx = 0;
+  } else if (e.key === "ArrowRight" && snake.dx === 0) {
+    snake.dx = grid;
+    snake.dy = 0;
+  } else if (e.key === "ArrowDown" && snake.dy === 0) {
+    snake.dy = grid;
+    snake.dx = 0;
+  }
+});
+
+// Start
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
